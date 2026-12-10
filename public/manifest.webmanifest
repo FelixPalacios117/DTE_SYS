@@ -1,0 +1,26 @@
+{
+  "name": "Pro Express · Facturación DTE 2.0",
+  "short_name": "Pro Express DTE",
+  "description": "Terminal PWA de Facturación Electrónica DTE 2.0 — Ministerio de Hacienda El Salvador",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#080c14",
+  "theme_color": "#dc2626",
+  "lang": "es-SV",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/logo-icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

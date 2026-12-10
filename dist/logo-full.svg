@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 84" width="280" height="84" fill="none">
+  <defs>
+    <linearGradient id="fullChrome" x1="10" y1="10" x2="270" y2="40" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="40%" stop-color="#F4F4F5"/>
+      <stop offset="70%" stop-color="#D4D4D8"/>
+      <stop offset="100%" stop-color="#A1A1AA"/>
+    </linearGradient>
+    <linearGradient id="redAccent" x1="15" y1="70" x2="265" y2="70" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#EF4444"/>
+      <stop offset="60%" stop-color="#DC2626"/>
+      <stop offset="100%" stop-color="#B91C1C"/>
+    </linearGradient>
+    <linearGradient id="proFill" x1="15" y1="44" x2="90" y2="72" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#27272A"/>
+      <stop offset="50%" stop-color="#18181B"/>
+      <stop offset="100%" stop-color="#09090B"/>
+    </linearGradient>
+    <filter id="subtleGlow" x="-10%" y="-10%" width="120%" height="120%">
+      <feGaussianBlur stdDeviation="1" result="blur"/>
+      <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+    </filter>
+  </defs>
+
+  <!-- 1. The Dynamic Sports Car Silhouette -->
+  <!-- Upper Roofline & Windshield -->
+  <path d="M12 44 C15 36, 26 28, 48 22 C70 16, 110 10, 160 8 C200 7, 235 12, 252 20 C258 23, 264 28, 262 34 C260 38, 254 41, 248 42 C253 39, 256 35, 253 30 C246 22, 222 17, 185 15 C140 13, 90 19, 58 27 C38 32, 22 39, 14 45 Z" fill="url(#fullChrome)"/>
+
+  <!-- Window Cutouts with Racing Red Reflection -->
+  <path d="M105 18 C128 14, 155 12.5, 180 13 L180 23.5 C155 24.5, 128 26.5, 105 30 Z" fill="rgba(239,68,68,0.3)" stroke="#EF4444" stroke-width="0.8"/>
+  <path d="M184 13 C205 14, 225 17, 240 21.5 L184 23.5 Z" fill="rgba(239,68,68,0.2)" stroke="#EF4444" stroke-width="0.8"/>
+
+  <!-- Lower Body Aero Crease -->
+  <path d="M10 46 C28 40, 68 35, 120 34 C180 33, 225 36, 255 40 C248 41.5, 220 40, 175 40 C110 40, 55 43, 10 48 Z" fill="url(#fullChrome)"/>
+
+  <!-- 2. Typography: PRO EXPRESS -->
+  <!-- Word "PRO" (Bold Italic Racing Block) -->
+  <g transform="skewX(-14)">
+    <text x="32" y="70" font-family="system-ui, -apple-system, sans-serif" font-weight="900" font-size="24" fill="url(#proFill)" stroke="#DC2626" stroke-width="1.2" letter-spacing="1">PRO</text>
+  </g>
+
+  <!-- Word "EXPRESS" (Clean Racing Italic Outline) -->
+  <g transform="skewX(-14)">
+    <text x="105" y="70" font-family="system-ui, -apple-system, sans-serif" font-weight="900" font-size="23" fill="url(#fullChrome)" stroke="#EF4444" stroke-width="0.8" letter-spacing="3.5">EXPRESS</text>
+  </g>
+
+  <!-- Red Racing Underline for PRO -->
+  <path d="M22 75 L86 75" stroke="url(#redAccent)" stroke-width="2.8" stroke-linecap="round" filter="url(#subtleGlow)"/>
+  <!-- Red Racing Underline for EXPRESS -->
+  <path d="M106 75 L260 75" stroke="url(#redAccent)" stroke-width="2.8" stroke-linecap="round" filter="url(#subtleGlow)"/>
+</svg>
