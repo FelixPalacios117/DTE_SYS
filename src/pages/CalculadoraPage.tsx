@@ -355,7 +355,10 @@ export default function CalculadoraPage() {
       aplicarVariacionVehiculo: aplicarVarDefault,
       cantidad: "1",
       precioBase: chosenPrice > 0 ? chosenPrice.toFixed(2) : "0.00",
-      costoInterno: "",
+      costoInterno:
+        prod.costoCompra != null && Number(prod.costoCompra) > 0
+          ? Number(prod.costoCompra).toFixed(2)
+          : "",
     };
     setLineas((prev) => [...prev, nueva]);
   };
@@ -409,8 +412,12 @@ export default function CalculadoraPage() {
     setNombreTrabajo(prod.nombre || prod.descripcion);
     setTipoItem(prod.tipoItem);
     const base = Number(prod.precioUni || 0);
+    const costo =
+      prod.costoCompra != null && Number(prod.costoCompra) > 0
+        ? Number(prod.costoCompra)
+        : base;
     if (prod.tipoItem === "1") {
-      setCostoRepuestos(base > 0 ? base.toFixed(2) : "");
+      setCostoRepuestos(costo > 0 ? costo.toFixed(2) : "");
       setManoObraFija("");
     } else {
       setManoObraFija(base > 0 ? base.toFixed(2) : "");
@@ -770,6 +777,8 @@ export default function CalculadoraPage() {
       descripcion: concepto,
       tipoItem: modoCalc === "CATALOGO" ? "2" : tipoItem,
       precioUni: Number(calc.precioFinalSinIva.toFixed(2)),
+      costoCompra:
+        calc.costoTotal > 0 ? Number(calc.costoTotal.toFixed(2)) : null,
       uniMedida:
         modoCalc === "CATALOGO" ? "99" : tipoItem === "2" ? "99" : "59",
       tributos: aplicaIva ? ["20"] : [],
@@ -1158,9 +1167,16 @@ export default function CalculadoraPage() {
                             </div>
 
                             <div className="flex items-center gap-2 shrink-0">
-                              <span className="font-mono text-xs font-bold text-foreground">
-                                {usd.format(Number(p.precioUni || 0))}
-                              </span>
+                              <div className="text-right">
+                                <span className="font-mono text-xs font-bold text-foreground block">
+                                  {usd.format(Number(p.precioUni || 0))}
+                                </span>
+                                {p.costoCompra != null && Number(p.costoCompra) > 0 && (
+                                  <span className="font-mono text-[10px] text-muted-foreground block">
+                                    Costo {usd.format(Number(p.costoCompra))}
+                                  </span>
+                                )}
+                              </div>
                               <button
                                 type="button"
                                 onClick={() => handleAgregarDelCatalogo(p)}
@@ -1303,7 +1319,9 @@ export default function CalculadoraPage() {
 
                           <div className="col-span-6 sm:col-span-3 space-y-0.5">
                             <Label className="text-[10px] text-muted-foreground">
-                              Costo interno ($)
+                              {l.tipoItem === "1"
+                                ? "Costo compra ($)"
+                                : "Costo interno ($)"}
                             </Label>
                             <Input
                               type="text"

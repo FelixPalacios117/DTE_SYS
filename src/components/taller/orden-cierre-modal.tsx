@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import {
   Dialog,
   DialogContent,
@@ -49,8 +49,10 @@ export function OrdenCierreModal({
 }: Props) {
   const [fechaTermino, setFechaTermino] = useState("");
   const [trabajoRealizado, setTrabajoRealizado] = useState("");
+  const [prevOpen, setPrevOpen] = useState(open);
 
-  useEffect(() => {
+  if (open !== prevOpen) {
+    setPrevOpen(open);
     if (open) {
       setFechaTermino(
         toLocalInput(initialFechaTermino) ||
@@ -58,7 +60,7 @@ export function OrdenCierreModal({
       );
       setTrabajoRealizado(initialTrabajo ?? "");
     }
-  }, [open, initialFechaTermino, initialTrabajo]);
+  }
 
   const titulo =
     targetEstado === "DESPACHADO"

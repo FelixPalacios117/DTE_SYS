@@ -89,14 +89,19 @@ export function NavigationProgress({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (timer.current) clearInterval(timer.current);
     if (overlayTimer.current) clearTimeout(overlayTimer.current);
-    setPending(null);
-    setProgress((p) => (p > 0 ? 100 : 0));
+    const startT = setTimeout(() => {
+      setPending(null);
+      setProgress((p) => (p > 0 ? 100 : 0));
+    }, 0);
     const t = setTimeout(() => {
       setShowRouteOverlay(false);
       setVisible(false);
       setProgress(0);
     }, 350);
-    return () => clearTimeout(t);
+    return () => {
+      clearTimeout(startT);
+      clearTimeout(t);
+    };
   }, [pathname]);
 
   useEffect(() => {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useMemo } from "react";
+import { useState, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { fetchProductos } from "@/lib/api/productos";
 import type { Producto } from "@/lib/api/types";
@@ -31,13 +31,15 @@ export function SelectorProductoDialog({
 }: SelectorProductoDialogProps) {
   const [search, setSearch] = useState("");
   const [categoria, setCategoria] = useState<"TODOS" | "1" | "2">("TODOS");
+  const [prevOpen, setPrevOpen] = useState(open);
 
-  useEffect(() => {
+  if (open !== prevOpen) {
+    setPrevOpen(open);
     if (open) {
       setSearch("");
       setCategoria("TODOS");
     }
-  }, [open]);
+  }
 
   const { data: productos = [], isLoading } = useQuery({
     queryKey: ["productos", search],

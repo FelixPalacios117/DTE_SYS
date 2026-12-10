@@ -68,11 +68,7 @@ export function OrdenLineasSection({
   });
 
   const total = useMemo(
-    () =>
-      lineas.reduce(
-        (acc, l) => acc + (Number(l.cantidad) || 0) * (Number(l.precioUni) || 0),
-        0,
-      ),
+    () => lineas.reduce((acc, l) => acc + lineSubtotal(l), 0),
     [lineas],
   );
 
@@ -85,6 +81,7 @@ export function OrdenLineasSection({
           descripcion: rest.descripcion.trim(),
           cantidad: Number(rest.cantidad) || 1,
           precioUni: Number(rest.precioUni) || 0,
+          descuento: Math.max(0, Number(rest.descuento ?? 0) || 0),
         }));
       return replaceOrdenTallerLineas(ordenId, payload);
     },

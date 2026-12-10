@@ -488,9 +488,7 @@ function DamageList({
     );
   }
 
-  let body: ReactNode;
-
-  body = (
+  const body: ReactNode = (
     <div className="space-y-1.5">
       {danos.map((d, idx) => (
         <div

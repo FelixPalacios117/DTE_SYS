@@ -8,11 +8,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { createProducto, updateProducto } from "@/lib/api/productos";
 import type { Producto, ProductoUpsertRequest, TipoItem } from "@/lib/api/types";
-import {
-  CAT_011_TIPOS_ITEM,
-  CAT_014_UNIDADES_MEDIDA,
-  CAT_015_TRIBUTOS,
-} from "@/lib/catalogs/mh";
+import { CAT_014_UNIDADES_MEDIDA } from "@/lib/catalogs/mh";
 import {
   MARCAS_VEHICULOS,
   TIPOS_CAJA_VARIANTES,
@@ -51,6 +47,7 @@ const productoSchema = z.object({
         message: "El precio unitario debe ser mayor a $0.00",
       },
     ),
+  costoCompra: z.string().optional(),
   uniMedida: z.string().min(1, "Unidad de medida requerida"),
   tributoIva: z.boolean(),
   controlaStock: z.boolean(),
@@ -99,6 +96,7 @@ export function ProductoDialog({
       descripcion: "",
       tipoItem: "1", // Bien por defecto
       precioUni: "",
+      costoCompra: "",
       uniMedida: "59", // Unidad por defecto
       tributoIva: true, // IVA 13% por defecto
       controlaStock: false,
@@ -109,13 +107,19 @@ export function ProductoDialog({
 
   const currentTipoItem = watch("tipoItem");
   const currentPrecioUni = watch("precioUni");
+  const currentCostoCompra = watch("costoCompra");
   const currentTributoIva = watch("tributoIva");
   const currentControlaStock = watch("controlaStock");
 
   const parsedPrecio = parseFloat(
     (currentPrecioUni || "0").replace(/[$ ]/g, "").replace(",", "."),
   );
+  const parsedCosto = parseFloat(
+    (currentCostoCompra || "").replace(/[$ ]/g, "").replace(",", "."),
+  );
   const precioValido = !isNaN(parsedPrecio) && parsedPrecio > 0;
+  const costoValido = !isNaN(parsedCosto) && parsedCosto >= 0 && (currentCostoCompra || "").trim() !== "";
+  const margenBrutoUsd = precioValido && costoValido ? parsedPrecio - parsedCosto : null;
   const precioConIva = precioValido
     ? (currentTributoIva ? parsedPrecio * 1.13 : parsedPrecio).toFixed(2)
     : null;
@@ -135,6 +139,10 @@ export function ProductoDialog({
         precioUni:
           productoAEditar.precioUni != null
             ? Number(productoAEditar.precioUni).toFixed(2)
+            : "",
+        costoCompra:
+          productoAEditar.costoCompra != null
+            ? Number(productoAEditar.costoCompra).toFixed(2)
             : "",
         uniMedida: productoAEditar.uniMedida || "59",
         tributoIva: productoAEditar.tributos?.includes("20") ?? true,
@@ -173,6 +181,7 @@ export function ProductoDialog({
         descripcion: "",
         tipoItem: "1",
         precioUni: "",
+        costoCompra: "",
         uniMedida: "59",
         tributoIva: true,
         controlaStock: false,
@@ -192,6 +201,12 @@ export function ProductoDialog({
       }
 
       const cleanPrice = parseFloat(values.precioUni.replace(/[$ ]/g, "").replace(",", "."));
+      const rawCostoStr = (values.costoCompra || "").replace(/[$ ]/g, "").replace(",", ".").trim();
+      const parsedCostoVal = rawCostoStr ? parseFloat(rawCostoStr) : NaN;
+      const cleanCosto =
+        !isNaN(parsedCostoVal) && parsedCostoVal >= 0
+          ? Math.round(parsedCostoVal * 100) / 100
+          : null;
 
       const stockRaw = parseFloat(
         (values.existencia || "0").replace(",", "."),
@@ -226,6 +241,7 @@ export function ProductoDialog({
         descripcion: values.descripcion?.trim() || values.nombre.trim(),
         tipoItem: values.tipoItem as TipoItem,
         precioUni: isNaN(cleanPrice) ? 0 : Math.round(cleanPrice * 100) / 100,
+        costoCompra: cleanCosto,
         uniMedida: values.uniMedida,
         tributos,
         controlaStock,
@@ -350,9 +366,9 @@ export function ProductoDialog({
         </DialogHeader>
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-3.5 pt-1">
-          {/* Fila 1: Nombre + Código SKU + Precio */}
+          {/* Fila 1: Nombre + Código SKU + Costo + Precio */}
           <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
-            <div className="sm:col-span-6 space-y-1.5">
+            <div className="sm:col-span-4 space-y-1.5">
               <Label htmlFor="nombre" className="text-xs font-semibold text-foreground">
                 Nombre del {currentTipoItem === "2" ? "Servicio" : "Repuesto / Bien"} *
               </Label>
@@ -373,14 +389,14 @@ export function ProductoDialog({
               )}
             </div>
 
-            <div className="sm:col-span-3 space-y-1.5">
+            <div className="sm:col-span-2 space-y-1.5">
               <Label htmlFor="codigo" className="text-xs font-semibold text-foreground">
-                Código / SKU <span className="text-muted-foreground font-normal">(opcional)</span>
+                SKU <span className="text-muted-foreground font-normal">(opc.)</span>
               </Label>
               <Input
                 id="codigo"
                 placeholder={
-                  currentTipoItem === "2" ? "Opcional" : "Ej. REP-001"
+                  currentTipoItem === "2" ? "Opcional" : "REP-001"
                 }
                 className="h-9 text-xs font-mono uppercase bg-white dark:bg-muted/30 border-[#cfd5e0] dark:border-border/80 text-foreground placeholder:text-[#7b8393] dark:placeholder:text-muted-foreground/60 focus-visible:ring-2 focus-visible:ring-primary"
                 {...register("codigo")}
@@ -389,8 +405,61 @@ export function ProductoDialog({
 
             <div className="sm:col-span-3 space-y-1.5">
               <div className="flex items-center justify-between gap-1">
+                <Label htmlFor="costoCompra" className="text-xs font-semibold text-foreground">
+                  {currentTipoItem === "2" ? "Costo int." : "Costo compra"}{" "}
+                  <span className="text-muted-foreground font-normal">(opc.)</span>
+                </Label>
+                {margenBrutoUsd !== null && (
+                  <span
+                    className={cn(
+                      "text-[10px] font-mono font-semibold truncate",
+                      margenBrutoUsd >= 0
+                        ? "text-sky-600 dark:text-sky-400"
+                        : "text-rose-500 dark:text-rose-400",
+                    )}
+                  >
+                    {margenBrutoUsd >= 0 ? `+$${margenBrutoUsd.toFixed(2)}` : `-$${Math.abs(margenBrutoUsd).toFixed(2)}`}
+                  </span>
+                )}
+              </div>
+              <div className="relative">
+                <span className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 font-mono text-xs font-bold text-muted-foreground">
+                  $
+                </span>
+                <Input
+                  id="costoCompra"
+                  type="text"
+                  inputMode="decimal"
+                  placeholder="0.00"
+                  className="h-9 pl-7 text-xs font-mono tabular-nums bg-white dark:bg-muted/30 border-[#cfd5e0] dark:border-border/80 text-foreground placeholder:text-[#7b8393] dark:placeholder:text-muted-foreground/60 focus-visible:ring-2 focus-visible:ring-primary"
+                  {...register("costoCompra", {
+                    onChange: (e) => {
+                      const raw = e.target.value
+                        .replace(/,/g, ".")
+                        .replace(/[^0-9.]/g, "");
+                      const parts = raw.split(".");
+                      const normalized =
+                        parts.length > 2
+                          ? `${parts[0]}.${parts.slice(1).join("")}`
+                          : raw;
+                      setValue("costoCompra", normalized);
+                    },
+                    onBlur: (e) => {
+                      const n = parseFloat(e.target.value);
+                      if (!isNaN(n) && n >= 0) {
+                        setValue("costoCompra", n.toFixed(2));
+                      }
+                    },
+                  })}
+                  onFocus={(e) => e.currentTarget.select()}
+                />
+              </div>
+            </div>
+
+            <div className="sm:col-span-3 space-y-1.5">
+              <div className="flex items-center justify-between gap-1">
                 <Label htmlFor="precioUni" className="text-xs font-semibold text-foreground">
-                  Precio *
+                  Precio venta *
                 </Label>
                 {precioConIva && (
                   <span className="text-[10px] font-mono text-emerald-600 dark:text-emerald-400 font-semibold truncate">

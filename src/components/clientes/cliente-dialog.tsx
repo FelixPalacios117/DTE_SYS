@@ -138,9 +138,11 @@ export function ClienteDialog({
     }
   }, [clienteAEditar, reset, open]);
 
-  useEffect(() => {
+  const [prevOpen, setPrevOpen] = useState(open);
+  if (open !== prevOpen) {
+    setPrevOpen(open);
     if (open) setDialogTab(initialTab);
-  }, [open, initialTab]);
+  }
 
   const mutation = useMutation({
     mutationFn: async (values: ClienteFormValues) => {

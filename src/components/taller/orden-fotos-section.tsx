@@ -89,11 +89,13 @@ export function OrdenFotosSection({
 }: Props) {
   const queryClient = useQueryClient();
   const [fotos, setFotos] = useState(initialFotos);
+  const [prevInitialFotos, setPrevInitialFotos] = useState(initialFotos);
   const [etiqueta, setEtiqueta] = useState("Frente");
 
-  useEffect(() => {
+  if (initialFotos !== prevInitialFotos) {
+    setPrevInitialFotos(initialFotos);
     setFotos(initialFotos);
-  }, [initialFotos]);
+  }
 
   const uploadMutation = useMutation({
     mutationFn: (file: File) =>

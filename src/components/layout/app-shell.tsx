@@ -99,16 +99,16 @@ export function AppShell({ children }: AppShellProps) {
   });
   const isProd = emisor?.ambiente === "01";
   const [commandOpen, setCommandOpen] = useState(false);
-  const [collapsed, setCollapsed] = useState(false);
+  const [collapsed, setCollapsed] = useState(() => {
+    try {
+      return localStorage.getItem(SIDEBAR_STORAGE_KEY) === "true";
+    } catch {
+      return false;
+    }
+  });
 
   useEffect(() => {
     purgeLegacyNormativaV1Storage();
-    try {
-      const stored = localStorage.getItem(SIDEBAR_STORAGE_KEY);
-      if (stored === "true") setCollapsed(true);
-    } catch {
-      // ignore storage errors
-    }
   }, []);
 
   const toggleSidebar = () => {
@@ -457,10 +457,13 @@ export function AppShell({ children }: AppShellProps) {
         <header className="sticky top-0 z-20 border-b border-border bg-background/80 backdrop-blur-xl pt-[env(safe-area-inset-top)] md:hidden print:hidden transition-colors duration-200">
           <div className="flex h-13 items-center justify-between gap-3 px-4 sm:px-6">
             {/* Mobile / Collapsed Toggle & Brand */}
-            <div className="flex items-center gap-2">
+            <div className="flex min-w-0 items-center gap-2">
               <Link to="/" className="flex min-w-0 items-center gap-2 md:hidden">
                 <ProExpressWordmark size="xs" align="left" />
               </Link>
+              <p className="truncate text-sm font-semibold text-foreground md:hidden max-w-[42vw]">
+                {currentTitle(pathname)}
+              </p>
 
               {/* Desktop: menú + migas */}
               <div className="hidden min-w-0 items-center gap-2 md:flex">

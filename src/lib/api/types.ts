@@ -96,7 +96,8 @@ export type Producto = {
   nombre?: string | null;
   descripcion: string;
   tipoItem: TipoItem; // 1 = Bien, 2 = Servicio
-  precioUni: number; // Precio unitario
+  precioUni: number; // Precio unitario de venta
+  costoCompra?: number | null; // Costo de compra o costo interno (opcional)
   uniMedida: string; // CAT-014 (ej. 59 = Unidad)
   tributos: string[]; // CAT-015 (ej. ["20"] = IVA)
   existencia?: number;

@@ -223,7 +223,7 @@ export function FuelGauge({
         shadowId={shadowId}
         isElectric={isElectric}
         setFromPointer={setFromPointer}
-        dragging={dragging}
+        draggingRef={dragging}
         onChange={onChange}
       />
     </div>
@@ -242,7 +242,7 @@ function FuelGaugeDial({
   shadowId,
   isElectric,
   setFromPointer,
-  dragging,
+  draggingRef,
   onChange,
 }: {
   svgRef: RefObject<SVGSVGElement | null>;
@@ -256,7 +256,7 @@ function FuelGaugeDial({
   shadowId: string;
   isElectric: boolean;
   setFromPointer: (e: PointerEvent<SVGSVGElement>) => void;
-  dragging: MutableRefObject<boolean>;
+  draggingRef: MutableRefObject<boolean>;
   onChange: (n: number) => void;
 }) {
   return (
@@ -277,19 +277,19 @@ function FuelGaugeDial({
           aria-valuetext={`${clamped} por ciento, ${statusLabel}`}
           onPointerDown={(e) => {
             if (disabled) return;
-            dragging.current = true;
+            draggingRef.current = true;
             e.currentTarget.setPointerCapture(e.pointerId);
             setFromPointer(e);
           }}
           onPointerMove={(e) => {
-            if (!dragging.current || disabled) return;
+            if (!draggingRef.current || disabled) return;
             setFromPointer(e);
           }}
           onPointerUp={() => {
-            dragging.current = false;
+            draggingRef.current = false;
           }}
           onPointerCancel={() => {
-            dragging.current = false;
+            draggingRef.current = false;
           }}
         >
           <defs>

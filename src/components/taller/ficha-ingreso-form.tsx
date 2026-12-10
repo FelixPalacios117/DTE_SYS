@@ -95,18 +95,6 @@ export function FichaIngresoForm({ initialData, initialPlaca }: FichaIngresoForm
   const [recepcionTipo, setRecepcionTipo] = useState<RecepcionTipo>(() =>
     initialData?.estado === "CITA" ? "CITA" : "INGRESO",
   );
-
-  const applyRecepcionTipo = useCallback((tipo: RecepcionTipo) => {
-    setRecepcionTipo(tipo);
-    if (tipo === "CITA") {
-      setEstado("CITA");
-    } else {
-      setEstado("EN_TALLER");
-      setFechaIngreso((prev) =>
-        prev.trim() ? prev : toLocalDatetimeInput(new Date().toISOString()),
-      );
-    }
-  }, []);
   const [clienteId, setClienteId] = useState<string>(
     initialData?.clienteId ?? "",
   );
@@ -154,6 +142,18 @@ export function FichaIngresoForm({ initialData, initialPlaca }: FichaIngresoForm
     if (initialData?.estado === "CITA") return "";
     return toLocalDatetimeInput(new Date().toISOString());
   });
+
+  const applyRecepcionTipo = useCallback((tipo: RecepcionTipo) => {
+    setRecepcionTipo(tipo);
+    if (tipo === "CITA") {
+      setEstado("CITA");
+    } else {
+      setEstado("EN_TALLER");
+      setFechaIngreso((prev) =>
+        prev.trim() ? prev : toLocalDatetimeInput(new Date().toISOString()),
+      );
+    }
+  }, []);
   const [fechaPromesa, setFechaPromesa] = useState<string>(
     toLocalDatetimeInput(initialData?.fechaPromesa),
   );
@@ -224,18 +224,21 @@ export function FichaIngresoForm({ initialData, initialPlaca }: FichaIngresoForm
     const match = vehiculos.find((v) => v.placa.toUpperCase() === target);
     if (match) {
       appliedInitialPlacaRef.current = true;
-      setPlaca(match.placa);
-      setMarca(match.marca);
-      setModelo(match.modelo);
-      setAnio(match.anio ? String(match.anio) : "");
-      setColor(match.color || "");
-      setTipoCombustible(match.tipoCombustible || "GASOLINA");
-      if (match.cliente) {
-        setClienteId(match.cliente.id);
-        setClienteNombre(match.cliente.nombre);
-        setClienteTelefono(match.cliente.telefono || "");
-        setClienteCorreo(match.cliente.correo || "");
-      }
+      const t = setTimeout(() => {
+        setPlaca(match.placa);
+        setMarca(match.marca);
+        setModelo(match.modelo);
+        setAnio(match.anio ? String(match.anio) : "");
+        setColor(match.color || "");
+        setTipoCombustible(match.tipoCombustible || "GASOLINA");
+        if (match.cliente) {
+          setClienteId(match.cliente.id);
+          setClienteNombre(match.cliente.nombre);
+          setClienteTelefono(match.cliente.telefono || "");
+          setClienteCorreo(match.cliente.correo || "");
+        }
+      }, 0);
+      return () => clearTimeout(t);
     }
   }, [isEdit, initialPlaca, vehiculos]);
 

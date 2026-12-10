@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useMemo, useRef, useCallback } from "react";
+import { useState, useMemo, useRef, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTheme } from "next-themes";
 import { useQuery } from "@tanstack/react-query";
@@ -72,12 +72,14 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
   });
 
   // Reset al abrir
-  useEffect(() => {
+  const [prevOpen, setPrevOpen] = useState(open);
+  if (open !== prevOpen) {
+    setPrevOpen(open);
     if (open) {
       setQuery("");
       setSelectedIndex(0);
     }
-  }, [open]);
+  }
 
   // Lista de items dinámicos
   const items: CommandItem[] = useMemo(() => {

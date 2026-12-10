@@ -38,6 +38,16 @@ const usd = new Intl.NumberFormat("en-US", {
   minimumFractionDigits: 2,
 });
 
+function precioDesdeProducto(prod: Producto): number | null {
+  const base = Number(prod.precioUni) || 0;
+  const variantes = (prod.variantes ?? [])
+    .map((v) => Number(v.precioUni) || 0)
+    .filter((p) => p > 0);
+  const candidatos = [base, ...variantes].filter((p) => p > 0);
+  if (candidatos.length === 0) return null;
+  return Math.min(...candidatos);
+}
+
 function tipoLabel(tipo: string) {
   if (tipo === "1") {
     return {
@@ -204,22 +214,29 @@ export default function ProductosPage() {
           <div className="flex items-baseline justify-between gap-2 pt-0.5">
             <span className="font-mono text-lg font-extrabold text-foreground tabular-nums">
               {prod.variantes && prod.variantes.length > 0 ? (
-                <>
-                  <span className="text-[10.5px] font-normal text-muted-foreground mr-1">
-                    Desde
-                  </span>
-                  {usd.format(
-                    Math.min(
-                      Number(prod.precioUni) || 0,
-                      ...prod.variantes.map((v) => Number(v.precioUni) || 0),
-                    ),
-                  )}
-                </>
+                (() => {
+                  const desde = precioDesdeProducto(prod);
+                  return desde != null ? (
+                    <>
+                      <span className="text-[10.5px] font-normal text-muted-foreground mr-1">
+                        Desde
+                      </span>
+                      {usd.format(desde)}
+                    </>
+                  ) : (
+                    precio
+                  );
+                })()
               ) : (
                 precio
               )}
             </span>
             <span className="text-[11px] text-muted-foreground">
+              {prod.costoCompra != null && Number(prod.costoCompra) > 0 && (
+                <span className="font-mono mr-1.5">
+                  Costo {usd.format(Number(prod.costoCompra))} ·
+                </span>
+              )}
               {getUnidadMedidaLabel(prod.uniMedida)} ·{" "}
               <span
                 className={
@@ -490,8 +507,15 @@ export default function ProductosPage() {
                   </span>
                 </div>
 
-                <div className="col-span-2 text-right font-mono text-xs font-bold text-foreground tabular-nums">
-                  {precio}
+                <div className="col-span-2 text-right font-mono tabular-nums">
+                  <span className="text-xs font-bold text-foreground block">
+                    {precio}
+                  </span>
+                  {prod.costoCompra != null && Number(prod.costoCompra) > 0 && (
+                    <span className="text-[10px] text-muted-foreground block">
+                      Costo {usd.format(Number(prod.costoCompra))}
+                    </span>
+                  )}
                 </div>
 
                 <div className="col-span-1 flex items-center justify-end gap-1">

@@ -66,23 +66,21 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
-  const [state, setState] = useState<AuthState>({ status: "loading" });
+  const [state, setState] = useState<AuthState>(() => {
+    const token = getAccessToken();
+    if (!token) return { status: "unauthenticated" };
+    if (token === "demo_token_bypass") {
+      const cached = getStoredUser();
+      if (cached) return { status: "authenticated", user: cached };
+      clearTokens();
+      return { status: "unauthenticated" };
+    }
+    return { status: "loading" };
+  });
 
   useEffect(() => {
     const token = getAccessToken();
-    if (!token) {
-      setState({ status: "unauthenticated" });
-      return;
-    }
-
-    if (token === "demo_token_bypass") {
-      const cached = getStoredUser();
-      if (cached) {
-        setState({ status: "authenticated", user: cached });
-      } else {
-        clearTokens();
-        setState({ status: "unauthenticated" });
-      }
+    if (!token || token === "demo_token_bypass") {
       return;
     }
 
